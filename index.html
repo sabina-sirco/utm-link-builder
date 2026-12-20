@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UTM link builder</title>
+<meta name="claude:search" content="A browser tool for marketing teams that builds UTM campaign links with consistent naming. You pick a channel such as Google Ads, Meta, LinkedIn or a newsletter, fill in a few fields, and get a clean tracking link in lower case with no spaces, plus warnings about common mistakes. Links are saved in a list that can be copied into a spreadsheet. Laid out like a clean data sheet with a blue title strip.">
+<meta name="description" content="Build consistent UTM links for Google Ads, Meta, LinkedIn and email, so real sales can be traced back to each channel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e8ebf5);--mute:light-dark(#5a5f6e,#9aa1b5);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcf0,#252d48);--blue:#1240e0;--blue2:light-dark(#1240e0,#5b7fff);--bad:light-dark(#b4231a,#ff7a6e);--warn:light-dark(#9a5b00,#f0b45a);--ok:light-dark(#0a7a5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--blue2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--blue);color:#fff;padding:22px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:0;opacity:.9;font-size:15px}
+header a{color:#fff}
+.lead{padding:28px 0 20px}
+.lead h2{font-size:clamp(24px,3.2vw,40px);max-width:26ch}
+.lead p{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:24px;align-items:start}
+.form{background:var(--zone);padding:20px}
+.chs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chs button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.chs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.out h3{font-size:22px;margin-bottom:10px}
+.link{background:var(--bg);border:2px solid var(--blue2);padding:14px;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.link .p{color:var(--blue2);font-weight:600}
+.parts{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.parts dt{color:var(--mute)}.parts dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+ul.ck{list-style:none;margin:16px 0 0;padding:0}
+.ck li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ck li span:last-child{overflow-wrap:anywhere}
+.st{font-size:12px;font-weight:600;padding:2px 8px;align-self:start;text-align:center}
+.st.error{background:var(--bad);color:#fff}.st.warn{background:var(--warn);color:#fff}.st.pass{background:var(--ok);color:#fff}.st.info{border:1px solid var(--line);color:var(--mute)}
+section{padding:28px 0;border-top:1px solid var(--line);margin-top:28px}
+section h3{font-size:22px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.u{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere;min-width:22em}
+td button{min-height:36px;padding:0 10px;font-size:13px}
+.empty{color:var(--mute);padding:16px 0}
+.notes{columns:2 320px;column-gap:32px;color:var(--mute);font-size:15px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.notes b{color:var(--ink)}
+footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.tag{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.parts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>UTM link builder</h1>
+  <p>A small tool by <a href="https://www.linkedin.com/in/sabina-sirco/">Sabina Sirćo</a></p>
+</div></header>
+
+<main class="wrap">
+  <div class="lead">
+    <h2>One naming rule for every campaign link, so sales can be traced to the right channel.</h2>
+    <p>When one person writes "Facebook", another "facebook" and a third "fb", GA4 and the shop report them as three different sources, and paid sales end up under "direct" or "other". Pick the channel, fill in a few fields, and the tool builds the link in the same format every time.</p>
+  </div>
+
+  <div class="main">
+    <div class="form">
+      <h3 style="font-size:20px">Where will the link be used?</h3>
+      <div class="chs" id="chs" role="group" aria-label="Channel"></div>
+
+      <label for="url">Page the link goes to</label>
+      <input id="url" type="url" placeholder="https://shop.example.com/hiking-boots" value="https://shop.example.com/winter-sale">
+
+      <div class="row2">
+        <div><label for="source">Source <small>(utm_source)</small></label><input id="source"></div>
+        <div><label for="medium">Medium <small>(utm_medium)</small></label><input id="medium"></div>
+      </div>
+
+      <label>Campaign name <small>(utm_campaign, built from the parts below)</small></label>
+      <div class="row2">
+        <div><label for="c-what" style="margin-top:0;font-weight:500">What is promoted</label><input id="c-what" value="winter sale"></div>
+        <div><label for="c-aud" style="margin-top:0;font-weight:500">Audience or market <small>(optional)</small></label><input id="c-aud" value="ba"></div>
+        <div><label for="c-date" style="margin-top:0;font-weight:500">Month</label><input id="c-date" type="month" value="2026-12"></div>
+      </div>
+
+      <div class="row2">
+        <div><label for="content">Ad or version <small>(utm_content, optional)</small></label><input id="content" value="video 15s"></div>
+        <div><label for="term">Keyword <small>(utm_term, optional)</small></label><input id="term"></div>
+      </div>
+      <p class="hint" id="chhint"></p>
+    </div>
+
+    <div class="out">
+      <h3>Your link</h3>
+      <div class="link" id="link"></div>
+      <div class="btns">
+        <button id="copy">Copy link</button>
+        <button class="ghost" id="save">Save to list</button>
+        <span class="tag" id="msg" role="status"></span>
+      </div>
+      <dl class="parts" id="parts"></dl>
+      <ul class="ck" id="ck"></ul>
+    </div>
+  </div>
+
+  <section>
+    <h3>Saved links</h3>
+    <p class="sub">Saved in this browser only. "Copy for spreadsheet" copies the list so it can be pasted straight into Google Sheets or Excel and shared with the team.</p>
+    <div class="btns" style="margin:0 0 12px"><button class="ghost" id="copyall">Copy for spreadsheet</button><button class="ghost" id="clearall">Clear list</button></div>
+    <div class="scroll"><table id="saved"></table></div>
+  </section>
+
+  <section>
+    <h3>The naming rules this tool follows</h3>
+    <div class="notes">
+      <p><b>Everything in lower case.</b> GA4 treats "Facebook" and "facebook" as two sources. The tool changes everything to lower case.</p>
+      <p><b>No spaces or special letters.</b> Spaces become underscores, and letters like č, ć, š, ž and đ become c, s, z and dj, so links work everywhere and reports stay readable.</p>
+      <p><b>Same source and medium for each channel.</b> Paid social is always "paid_social", newsletters are always "email". This lets GA4 put the traffic into the right default channel group.</p>
+      <p><b>Campaign name in a fixed order.</b> What is promoted, then the audience or market, then the month: winter_sale_ba_2026-12. Anyone in the team can read it and sort by it.</p>
+      <p><b>Google Ads.</b> Keep auto-tagging switched on in Google Ads. UTM tags help other tools, such as the shop's own order list, to see the source.</p>
+      <p><b>Meta.</b> In Ads Manager, the link goes into the "URL parameters" field. With the dynamic option, Meta fills in the real campaign and ad names for every ad by itself.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  Example values use a made-up shop. Built with plain HTML and JavaScript and published on GitHub Pages.
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CH = [
+  {id: 'google', name: 'Google Ads', source: 'google', medium: 'cpc', hint: 'Keep auto-tagging on in Google Ads. Put the keyword in utm_term only if the link is for one keyword.'},
+  {id: 'facebook', name: 'Facebook ads', source: 'facebook', medium: 'paid_social', hint: 'In Meta Ads Manager, paste everything after the "?" into the URL parameters field.', meta: true},
+  {id: 'instagram', name: 'Instagram ads', source: 'instagram', medium: 'paid_social', hint: 'In Meta Ads Manager, paste everything after the "?" into the URL parameters field.', meta: true},
+  {id: 'metadyn', name: 'Meta, dynamic', source: '{{site_source_name}}', medium: 'paid_social', hint: 'Meta fills in the real source, campaign and ad name for each ad. Paste everything after the "?" into the URL parameters field. Name your Meta campaigns and ads in lower case with underscores, so the names stay clean.', meta: true, dyn: true},
+  {id: 'linkedin', name: 'LinkedIn ads', source: 'linkedin', medium: 'paid_social', hint: ''},
+  {id: 'email', name: 'Newsletter', source: 'newsletter', medium: 'email', hint: 'Use the newsletter tool\'s own name as source if you send from more than one, e.g. brevo or klaviyo.'},
+  {id: 'organic', name: 'Organic social post', source: 'facebook', medium: 'social', hint: 'Change the source to the network you post on: facebook, instagram, linkedin.'},
+  {id: 'partner', name: 'Partner website', source: 'partner_name', medium: 'referral', hint: 'Write the partner\'s name as the source.'}
+];
+let ch = CH[1];
+
+const slug = s => String(s || '').toLowerCase().trim()
+  .replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/&/g, 'and').replace(/[^a-z0-9{}._\-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+const keepDyn = s => /^\{\{.*\}\}$/.test(s.trim()) ? s.trim() : slug(s);
+
+function campaign() {
+  if (ch.dyn) return '{{campaign.name}}';
+  return [slug($('c-what').value), slug($('c-aud').value), $('c-date').value].filter(Boolean).join('_');
+}
+
+function build() {
+  const R = []; const add = (s, t) => R.push({s, t});
+  let raw = $('url').value.trim(), url = null;
+  const p = [['utm_source', keepDyn($('source').value)], ['utm_medium', slug($('medium').value)], ['utm_campaign', campaign()], ['utm_content', ch.dyn ? '{{ad.name}}' : slug($('content').value)], ['utm_term', slug($('term').value)]].filter(([, v]) => v);
+  if (!raw) add('error', 'Add the page the link goes to.');
+  else {
+    if (!/^https?:\/\//i.test(raw)) { add('warn', 'The address had no https:// – it was added.'); raw = 'https://' + raw; }
+    try { url = new URL(raw); } catch { add('error', 'This does not look like a web address.'); }
+  }
+  if (url) {
+    if (url.protocol === 'http:') add('warn', 'The page uses http, not https. Check that the secure version works.');
+    const old = [...url.searchParams.keys()].filter(k => k.startsWith('utm_'));
+    if (old.length) { add('warn', `The address already had ${old.join(', ')}. The old values were replaced.`); old.forEach(k => url.searchParams.delete(k)); }
+    if (url.hash) add('info', 'The # part of the address was kept at the end, after the UTM tags, so tracking still works.');
+  }
+  if (!p.find(x => x[0] === 'utm_campaign')) add('error', 'The campaign name is empty. Fill in what is promoted.');
+  if (!$('source').value.trim() || !$('medium').value.trim()) add('error', 'Source and medium are both needed.');
+  const typed = [$('source').value, $('medium').value, $('c-what').value, $('c-aud').value, $('content').value, $('term').value].join('');
+  if (/[A-ZČĆŠŽĐ ]/.test(typed.replace(/\{\{.*?\}\}/g, ''))) add('pass', 'Capital letters, spaces and special letters were cleaned up.');
+  if (ch.id === 'google' && $('term').value && !/\{/.test($('term').value)) add('info', 'utm_term set by hand only fits a link used for one keyword.');
+  if (!R.some(r => r.s === 'error')) add('pass', 'The link follows the naming rules.');
+
+  let full = '', shown = '';
+  if (url) {
+    const qs = p.map(([k, v]) => k + '=' + (v.startsWith('{{') ? v : encodeURIComponent(v))).join('&');
+    const base = url.origin + url.pathname + (url.search ? url.search + '&' : '?');
+    full = base + qs + url.hash;
+    shown = esc(base) + p.map(([k, v]) => `<span class="p">${esc(k)}</span>=${esc(v)}`).join('&amp;') + esc(url.hash);
+    if (ch.meta) add('info', 'For the Meta URL parameters field, copy only this part: ' + qs);
+  }
+  $('link').innerHTML = shown || '<span class="tag">The link appears here.</span>';
+  $('parts').innerHTML = p.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('ck').innerHTML = R.map(r => `<li><span class="st ${r.s}">${{error: 'Fix', warn: 'Check', pass: 'OK', info: 'Note'}[r.s]}</span><span>${esc(r.t)}</span></li>`).join('');
+  $('copy').disabled = $('save').disabled = !full || R.some(r => r.s === 'error');
+  return {full, p: Object.fromEntries(p)};
+}
+
+function pick(c) {
+  ch = c;
+  document.querySelectorAll('#chs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === c.id));
+  $('source').value = c.source; $('medium').value = c.medium;
+  $('chhint').textContent = c.hint;
+  ['c-what', 'c-aud', 'c-date', 'content'].forEach(id => $(id).disabled = !!c.dyn);
+  build();
+}
+$('chs').innerHTML = CH.map(c => `<button type="button" data-id="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('');
+$('chs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(CH.find(c => c.id === b.dataset.id)); });
+['url', 'source', 'medium', 'c-what', 'c-aud', 'c-date', 'content', 'term'].forEach(id => $(id).addEventListener('input', build));
+
+// saved list, kept in this browser
+const KEY = 'utm-builder-links-v1';
+let saved = []; try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+function drawSaved() {
+  $('saved').innerHTML = saved.length ? '<thead><tr><th>Saved</th><th>Channel</th><th>Campaign</th><th>Link</th><th></th></tr></thead><tbody>' + saved.map((s, i) => `<tr><td>${esc(s.date)}</td><td>${esc(s.ch)}</td><td>${esc(s.campaign)}</td><td class="u">${esc(s.url)}</td><td><button class="ghost" data-c="${i}">Copy</button> <button class="ghost" data-d="${i}" aria-label="Remove">Remove</button></td></tr>`).join('') + '</tbody>' : '<tbody><tr><td class="empty">No saved links yet.</td></tr></tbody>';
+}
+const flash = (el, t) => { const o = el.textContent; el.textContent = t; setTimeout(() => el.textContent = o, 1600); };
+const copy = async (text, el) => { try { await navigator.clipboard.writeText(text); flash(el, 'Copied'); } catch { $('msg').textContent = 'Copying is blocked here. Select the link and copy it by hand.'; } };
+$('copy').addEventListener('click', e => copy(build().full, e.currentTarget));
+$('save').addEventListener('click', () => {
+  const b = build(); if (!b.full) return;
+  const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  saved.unshift({date: day, ch: ch.name, campaign: b.p.utm_campaign || '', url: b.full}); store(); drawSaved();
+  $('msg').textContent = 'Saved to the list below.'; setTimeout(() => $('msg').textContent = '', 2000);
+});
+$('saved').addEventListener('click', e => {
+  const c = e.target.closest('[data-c]'), d = e.target.closest('[data-d]');
+  if (c) copy(saved[+c.dataset.c].url, c);
+  if (d) { saved.splice(+d.dataset.d, 1); store(); drawSaved(); }
+});
+$('copyall').addEventListener('click', e => copy(['Saved\tChannel\tCampaign\tLink', ...saved.map(s => [s.date, s.ch, s.campaign, s.url].join('\t'))].join('\n'), e.currentTarget));
+$('clearall').addEventListener('click', () => { saved = []; store(); drawSaved(); });
+addEventListener('claude:export', e => e.detail.setRows('#saved', saved.map(s => ({Saved: s.date, Channel: s.ch, Campaign: s.campaign, Link: s.url}))));
+
+pick(CH[1]); drawSaved();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
